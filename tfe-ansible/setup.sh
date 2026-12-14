@@ -98,6 +98,10 @@ TFE_HOSTNAME="${TFE_HOSTNAME}" \
 TFE_HOST_IP="${TFE_HOST_IP}" \
 TFE_LICENSE="${TFE_LICENSE}" \
 TFE_ENCRYPTION_PASSWORD="${TFE_ENCRYPTION_PASSWORD}" \
+TFE_READINESS_RETRIES="${TFE_READINESS_RETRIES:-36}" \
+TFE_READINESS_DELAY="${TFE_READINESS_DELAY:-10}" \
+TFE_DATA_DIR_UID="${TFE_DATA_DIR_UID:-1000}" \
+TFE_DATA_DIR_GID="${TFE_DATA_DIR_GID:-1000}" \
 TFE_ADMIN_USERNAME="${TFE_ADMIN_USERNAME}" \
 TFE_ADMIN_EMAIL="${TFE_ADMIN_EMAIL}" \
 TFE_ADMIN_PASSWORD="${TFE_ADMIN_PASSWORD}" \
@@ -110,6 +114,10 @@ replacements = {
     "<host-ip-address>": os.environ.get("TFE_HOST_IP", ""),
     "<tfe-license>": os.environ.get("TFE_LICENSE", ""),
     "<tfe-encryption-pass>": os.environ.get("TFE_ENCRYPTION_PASSWORD", ""),
+    "<tfe-readiness-retries>": os.environ.get("TFE_READINESS_RETRIES", "36"),
+    "<tfe-readiness-delay>": os.environ.get("TFE_READINESS_DELAY", "10"),
+    "<tfe-data-dir-uid>": os.environ.get("TFE_DATA_DIR_UID", "1000"),
+    "<tfe-data-dir-gid>": os.environ.get("TFE_DATA_DIR_GID", "1000"),
     "<initial-admin>": os.environ.get("TFE_ADMIN_USERNAME", ""),
     "<initial-email>": os.environ.get("TFE_ADMIN_EMAIL", ""),
     "<initial-pass>": os.environ.get("TFE_ADMIN_PASSWORD", ""),

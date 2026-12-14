@@ -74,6 +74,7 @@
         mode: "0600"
       when:
         - not tfe_admin_marker.stat.exists
+        - tfe_admin_creation.status is defined
         - tfe_admin_creation.status == 200
 
 
@@ -85,7 +86,7 @@
       ansible.builtin.debug:
         msg: "Terraform Enterprise initial administrator created successfully."
       when:
-        - tfe_admin_creation is defined
+        - tfe_admin_creation.status is defined
         - tfe_admin_creation.status == 200
 
 

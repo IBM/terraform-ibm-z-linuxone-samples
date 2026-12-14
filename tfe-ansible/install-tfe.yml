@@ -20,6 +20,10 @@
     tfe_pod_name: "{{ lookup('env', 'TFE_POD_NAME') }}"
     tfe_container_name: "{{ lookup('env', 'TFE_CONTAINER_NAME') }}"
     tfe_container_identifier: "{{ lookup('env', 'TFE_CONTAINER_IDENTIFIER') }}"
+    tfe_readiness_retries: "{{ lookup('env', 'TFE_READINESS_RETRIES') | default(36, true) | int }}"
+    tfe_readiness_delay: "{{ lookup('env', 'TFE_READINESS_DELAY') | default(10, true) | int }}"
+    tfe_data_dir_uid: "{{ lookup('env', 'TFE_DATA_DIR_UID') | default(1000, true) }}"
+    tfe_data_dir_gid: "{{ lookup('env', 'TFE_DATA_DIR_GID') | default(1000, true) }}"
 
   tasks:
 
@@ -82,7 +86,7 @@
     # Create directories
     # ---------------------------------------------------------
 
-    - name: Create TFE directories
+    - name: Create TFE base and certificate 
       ansible.builtin.file:
         path: "{{ item }}"
         state: directory
@@ -92,7 +96,15 @@
       loop:
         - "{{ tfe_install_dir }}"
         - "{{ tfe_install_dir }}/certs"
-        - "{{ tfe_install_dir }}/data"
+
+    - name: Create TFE data directory
+      ansible.builtin.file:
+        path: "{{ tfe_install_dir }}/data"
+        state: directory
+        owner: "{{ tfe_data_dir_uid }}"
+        group: "{{ tfe_data_dir_gid }}"
+        mode: "0775"
+        recurse: true
 
     # ---------------------------------------------------------
     # TLS certificates
@@ -259,14 +271,11 @@
         cmd: podman exec {{ tfe_container_name }} tfectl app health readiness
       register: tfe_readiness
       changed_when: false
-      failed_when: false
-      retries: 10
-      delay: 8
+      retries: "{{ tfe_readiness_retries }}"
+      delay: "{{ tfe_readiness_delay }}"
       until:
-          - tfe_readiness.rc == 0
-          - "'Status: OK' in tfe_readiness.stdout"
-          - "'atlas        OK' in tfe_readiness.stdout"
-          - "'task-worker  OK' in tfe_readiness.stdout"
+        - tfe_readiness.rc == 0
+        - "'Status: OK' in (tfe_readiness.stdout | regex_replace('\\x1b\\[[0-9;]*m', ''))"
 
     - name: Display TFE application readiness
       ansible.builtin.debug:
