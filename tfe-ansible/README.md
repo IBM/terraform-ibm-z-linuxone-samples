@@ -65,6 +65,14 @@ TFE_HOST_IP="192.168.1.100"               # IP address of the host (used for SSH
 TFE_LICENSE="<your-tfe-license>"          # Terraform Enterprise license string
 TFE_ENCRYPTION_PASSWORD="<encryption-pass>" # Encryption password for TFE data at rest
 
+# Readiness check tuning (optional, defaults to 36 retries and 10s delay = 360s)
+TFE_READINESS_RETRIES="36"                # Number of retries for TFE readiness check
+TFE_READINESS_DELAY="10"                  # Delay (in seconds) between readiness retries
+
+# Persistent data directory permissions (optional, defaults to 1000 / 1000; accepts numeric UID/GID or names like 'root')
+TFE_DATA_DIR_UID="1000"                   # Host UID or username ownership for /opt/tfe/data (e.g. 1000, root)
+TFE_DATA_DIR_GID="1000"                   # Host GID or groupname ownership for /opt/tfe/data (e.g. 1000, root)
+
 # Initial TFE admin account
 TFE_ADMIN_USERNAME="admin"                # Initial admin username
 TFE_ADMIN_EMAIL="admin@example.com"       # Initial admin email
@@ -226,6 +234,10 @@ Replace the remaining placeholders in `tfe.env` with the appropriate values:
 
 | Variable | Placeholder | Description |
 |----------|-------------|-------------|
+| `TFE_READINESS_RETRIES` | `<tfe-readiness-retries>` | Number of retries for readiness check (e.g., `36`) |
+| `TFE_READINESS_DELAY` | `<tfe-readiness-delay>` | Delay between readiness retries in seconds (e.g., `10`) |
+| `TFE_DATA_DIR_UID` | `<tfe-data-dir-uid>` | Host UID or username for persistent data directory (e.g., `1000`, `root`; default: `1000`) |
+| `TFE_DATA_DIR_GID` | `<tfe-data-dir-gid>` | Host GID or groupname for persistent data directory (e.g., `1000`, `root`; default: `1000`) |
 | `TFE_ADMIM_USERNAME` | `<initial-admin>` | Username for the first TFE admin account |
 | `TFE_ADMIM_EMAIL` | `<initial-email>` | Email address for the first TFE admin account |
 | `TFE_ADMIM_PASSWORD` | `<initial-pass>` | Password for the first TFE admin account |
@@ -308,7 +320,7 @@ ansible-playbook -i inventory.ini uninstall-tfe.yml
 
 ## Resetting the Setup
 
-To revert the automated changes made by `setup.sh` (removes generated certificates, resets `inventory.ini` and `host_vars`, and deletes `tfe.env`):
+To revert the automated changes made by `setup.sh` (removes generated certificates, resets `inventory.ini` and `host_vars`, and deletes `tfe.env` and `setup.env`):
 
 ```bash
 bash reset.sh
@@ -331,6 +343,10 @@ bash reset.sh
 | `TFE_ADMIN_HTTPS_PORT` | `8446` | Yes | Admin HTTPS port |
 | `TFE_LICENSE` | — | Yes | TFE license string (also used as registry password) |
 | `TFE_ENCRYPTION_PASSWORD` | — | Yes | Encryption password for TFE data at rest |
+| `TFE_READINESS_RETRIES` | `36` | No | Number of retries when checking TFE application readiness |
+| `TFE_READINESS_DELAY` | `10` | No | Delay in seconds between application readiness retry attempts |
+| `TFE_DATA_DIR_UID` | `1000` | No | Host UID or user name owner for the persistent data directory (`/opt/tfe/data`). Accepts numeric UID or user name (e.g. `1000`, `root`). |
+| `TFE_DATA_DIR_GID` | `1000` | No | Host GID or group name owner for the persistent data directory (`/opt/tfe/data`). Accepts numeric GID or group name (e.g. `1000`, `root`). |
 | `TFE_ADMIM_USERNAME` | — | Yes | Initial admin username |
 | `TFE_ADMIM_EMAIL` | — | Yes | Initial admin email |
 | `TFE_ADMIM_PASSWORD` | — | Yes | Initial admin password |

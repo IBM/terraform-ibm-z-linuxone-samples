@@ -75,15 +75,17 @@ header "Step 3 — Resetting inventory.ini"
 sedi "s|^[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}$|${PLACEHOLDER}|" inventory.ini
 info "inventory.ini reset (IP → ${PLACEHOLDER})."
 
-# ── Step 4: remove tfe.env ────────────────────────────────────────────────────
-header "Step 4 — Removing tfe.env"
+# ── Step 4: remove environment files ──────────────────────────────────────────
+header "Step 4 — Removing environment files"
 
-if [[ -f "tfe.env" ]]; then
-    rm tfe.env
-    info "Removed: tfe.env"
-else
-    warn "tfe.env not found — nothing to remove."
-fi
+for env_file in tfe.env setup.env; do
+    if [[ -f "$env_file" ]]; then
+        rm "$env_file"
+        info "Removed: $env_file"
+    else
+        warn "$env_file not found — nothing to remove."
+    fi
+done
 
 # ── Done ──────────────────────────────────────────────────────────────────────
 header "Reset complete"
@@ -91,5 +93,5 @@ echo
 echo -e "  ${GREEN}✔${RESET}  TLS certificates removed"
 echo -e "  ${GREEN}✔${RESET}  host_vars file reset to template name"
 echo -e "  ${GREEN}✔${RESET}  inventory.ini reset to placeholder"
-echo -e "  ${GREEN}✔${RESET}  tfe.env removed"
+echo -e "  ${GREEN}✔${RESET}  Environment files (tfe.env, setup.env) removed"
 echo
